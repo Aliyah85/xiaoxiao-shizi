@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="适合六岁小朋友的识字网站：大字卡、拼音、组词、朗读和认字小游戏。">
+  <title>🌟 小小识字家</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="decor decor-1">☁️</div>
+  <div class="decor decor-2">☁️</div>
+  <div class="decor decor-3">⭐</div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">🌈</span>
+      <div>
+        <h1>小小识字家</h1>
+        <p>每天认识几个字，快乐慢慢变大</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="star-badge">⭐ <b id="starCount">0</b></span>
+      <button id="soundToggle" class="icon-btn" type="button" title="开关声音" aria-label="开关声音">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="主要功能">
+    <button class="tab active" type="button" data-view="learn">📖 字卡学习</button>
+    <button class="tab" type="button" data-view="game">🎮 认字游戏</button>
+    <button class="tab" type="button" data-view="reward">🏆 我的奖励</button>
+  </nav>
+
+  <div class="mascot-bar">
+    <div class="mascot" id="mascot">
+      <span class="mascot-face" id="mascotFace">🐼</span>
+      <div class="bubble" id="mascotBubble">你好呀！我是熊猫老师，一起认字吧！</div>
+    </div>
+    <div class="daily-goal">
+      <span id="dailyGoal">🎯 今日目标：认识 3 个字（0/3）</span>
+      <button id="chestBtn" class="chest-btn locked" type="button">🎁 宝箱</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- 字卡学习 -->
+    <section id="view-learn" class="view active">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>选一课，开始认字吧！</h2>
+          <p>点一点字卡翻过来，听读音、看组词。认识了就打勾 ✅</p>
+        </div>
+        <div id="lessonTabs" class="lesson-tabs"></div>
+        <div id="lessonSummary" class="lesson-summary"></div>
+        <div id="cardGrid" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- 认字游戏 -->
+    <section id="view-game" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>玩游戏，认字更快乐！</h2>
+          <p>每局 10 道题，答对了有星星奖励哦。</p>
+        </div>
+
+        <div id="gameMenu">
+          <div class="game-menu">
+            <button class="game-btn" type="button" data-game="listen"><span>👂</span>听音选字</button>
+            <button class="game-btn" type="button" data-game="word"><span>🔍</span>看词找字</button>
+            <button class="game-btn" type="button" data-game="pinyin"><span>🔤</span>拼音配对</button>
+            <button class="game-btn" type="button" data-game="trace"><span>✏️</span>描一描</button>
+          </div>
+          <div class="game-scope">
+            <label for="gameScope">练习范围：</label>
+            <select id="gameScope"></select>
+            <button id="startGame" class="primary" type="button">开始游戏</button>
+          </div>
+        </div>
+
+        <div id="gameArea" class="game-area" hidden>
+          <div class="game-hud">
+            <span id="roundInfo">第 1 / 10 题</span>
+            <span id="gameStars">⭐ 0</span>
+            <span id="comboInfo" class="combo"></span>
+            <button id="quitGame" class="text-btn" type="button">结束游戏</button>
+          </div>
+          <div class="progress-track"><div id="gameProgress" class="progress-fill"></div></div>
+          <div id="gamePrompt" class="game-prompt"></div>
+          <button id="replayBtn" class="replay-btn" type="button">🔊 再听一次</button>
+          <div id="options" class="options"></div>
+          <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+        </div>
+
+        <div id="traceArea" class="trace-area" hidden>
+          <div class="trace-head">
+            <label for="traceChar">要描的字：</label>
+            <select id="traceChar"></select>
+            <div class="pen-colors" aria-label="选择画笔颜色">
+              <button class="color-dot active" type="button" data-color="#ff7f50" style="--dot:#ff7f50" aria-label="橙色画笔"></button>
+              <button class="color-dot" type="button" data-color="#7c5cff" style="--dot:#7c5cff" aria-label="紫色画笔"></button>
+              <button class="color-dot" type="button" data-color="#2bb3a3" style="--dot:#2bb3a3" aria-label="绿色画笔"></button>
+              <button class="color-dot" type="button" data-color="#e74c8b" style="--dot:#e74c8b" aria-label="粉色画笔"></button>
+            </div>
+            <button id="traceClear" class="small-btn" type="button">🧽 擦掉重写</button>
+            <button id="traceDone" class="primary small-primary" type="button">✅ 写好了</button>
+            <button id="traceBack" class="text-btn" type="button">返回</button>
+          </div>
+          <canvas id="traceCanvas" width="420" height="420" aria-label="描红写字板"></canvas>
+          <p class="trace-tip">用手指或鼠标，沿着淡淡的字描一描吧！写完有 ⭐⭐ 奖励哦。</p>
+        </div>
+
+        <div id="gameResult" class="result" hidden>
+          <div id="resultContent"></div>
+          <button id="playAgain" class="primary" type="button">再玩一次</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 我的奖励 -->
+    <section id="view-reward" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>看看我的成长吧！</h2>
+          <p>每认识一个字，就得到一颗星星 ⭐</p>
+        </div>
+        <div id="rewardStats" class="reward-stats"></div>
+        <h3 class="sub-title">每课进度</h3>
+        <div id="lessonProgress" class="lesson-progress"></div>
+        <h3 class="sub-title">我的徽章</h3>
+        <div id="badgeList" class="badge-list"></div>
+        <button id="resetBtn" class="reset-btn" type="button">🧹 清空学习记录</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>内容来自《第1周 语文字卡》· 人教版一年级上册 识字 1–5 · 共 35 个字</footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="burst" class="burst-layer" aria-hidden="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
