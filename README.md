@@ -4,17 +4,15 @@
 
 ## 🌐 已经发布的网址
 
-**公开网址：** https://sly-note-51utj.ship.place/
+**长期固定网址（推荐）：** https://aliyah85.github.io/xiaoxiao-shizi/
 
-这个是真正的公网链接，手机、平板、别人都能打开，不需要密码。  
-匿名发布默认有效 **7 天**，到 **2026 年 12 月 5 日** 失效。
+这是通过 GitHub Pages 发布的，永久免费、不会过期，手机、平板、别人都能直接打开。  
+以后想更新网站，只要把新文件上传到 GitHub 仓库 `Aliyah85/xiaoxiao-shizi`，网址不变。
 
-如果想保留更久，可以打开下面这个领取链接，用免费账号领取后延长到 30 天。  
-**领取链接只给你自己保存，不要发给别人：**
+**临时备用网址：** https://sly-note-51utj.ship.place/  
+备用链接匿名有效 7 天，到 2026 年 12 月 5 日失效；不需要它也可以不管。
 
-https://ship.page/claim?slug=sly-note-51utj&token=spc_swunjeyqinnutbm4gp07udw2&via=api
-
-本地文件始终在 `识字网站/index.html`，即使网上链接过期也能继续用。
+本地文件始终在 `识字网站/index.html`，即使网上链接出问题也能继续用。
 
 ## 怎么打开
 
