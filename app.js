@@ -793,28 +793,16 @@ function drawTraceBase() {
   ctx.fillStyle = '#fffdf7';
   ctx.fillRect(0, 0, TRACE_SIZE, TRACE_SIZE);
 
+  /* 标准田字格：只画横竖各一条中线，分成四个象限 */
   ctx.lineWidth = 1;
   ctx.strokeStyle = '#f1d9c7';
-  for (let i = 1; i < 4; i += 1) {
-    const position = i * (TRACE_SIZE / 4);
-    ctx.beginPath();
-    ctx.moveTo(position, 0);
-    ctx.lineTo(position, TRACE_SIZE);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, position);
-    ctx.lineTo(TRACE_SIZE, position);
-    ctx.stroke();
-  }
-  ctx.strokeStyle = '#f7e8dc';
-  ctx.setLineDash([6, 8]);
+  const mid = TRACE_SIZE / 2;
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(TRACE_SIZE, TRACE_SIZE);
-  ctx.moveTo(TRACE_SIZE, 0);
-  ctx.lineTo(0, TRACE_SIZE);
+  ctx.moveTo(mid, 0);
+  ctx.lineTo(mid, TRACE_SIZE);
+  ctx.moveTo(0, mid);
+  ctx.lineTo(TRACE_SIZE, mid);
   ctx.stroke();
-  ctx.setLineDash([]);
 
   ctx.fillStyle = '#e4def3';
   ctx.textAlign = 'center';
