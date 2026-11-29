@@ -80,6 +80,18 @@ footer { position: relative; z-index: 1; }
   cursor: pointer;
 }
 .icon-btn:active { transform: scale(0.93); }
+.voice-select {
+  max-width: 150px;
+  border: 2px solid #c9e7ff;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+.voice-select:disabled { opacity: 0.55; }
 
 .tabs {
   max-width: 1060px;
