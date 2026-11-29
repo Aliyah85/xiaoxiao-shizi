@@ -770,6 +770,16 @@ function populateTraceChars() {
   select.value = first.c;
 }
 
+function nextUntracedItem() {
+  const index = ALL.findIndex((item) => item.c === traceItem.c);
+  if (index < 0) return ALL[0] || null;
+  for (let step = 1; step <= ALL.length; step += 1) {
+    const candidate = ALL[(index + step) % ALL.length];
+    if (!state.traced.includes(candidate.c)) return candidate;
+  }
+  return null;
+}
+
 function setupCanvas() {
   const ratio = Math.min(window.devicePixelRatio || 1, 3);
   canvas.width = TRACE_SIZE * ratio;
@@ -974,17 +984,29 @@ $('traceClear').addEventListener('click', () => {
 });
 
 $('traceDone').addEventListener('click', () => {
+  let message;
   if (state.traced.includes(traceItem.c)) {
-    say('这个字已经得过星星啦，换一个新字试试！', '😊');
-    return;
+    message = `「${traceItem.c}」已经得过星星啦，我们继续往下写！`;
+  } else {
+    state.traced.push(traceItem.c);
+    state.stars += 3;
+    saveState();
+    refreshViews();
+    message = `写得真漂亮！「${traceItem.c}」奖励 3 颗星星！`;
+    burstFrom(canvas, 26);
+    beep('ok');
   }
-  state.traced.push(traceItem.c);
-  state.stars += 3;
-  saveState();
-  refreshViews();
-  say(`写得真漂亮！「${traceItem.c}」奖励 3 颗星星！`, '🎨', true);
-  burstFrom(canvas, 26);
-  beep('ok');
+
+  const next = nextUntracedItem();
+  if (next) {
+    traceItem = next;
+    $('traceChar').value = next.c;
+    drawTraceBase();
+    speak(`${next.c}，${next.p}。`, 0.7);
+    say(`${message} 下一个字：「${next.c}」，加油！`, '🎨', true);
+  } else {
+    say(`${message} 哇，所有字都描完啦！你是描红小能手！`, '🏆', true);
+  }
 });
 
 $('traceBack').addEventListener('click', () => {
