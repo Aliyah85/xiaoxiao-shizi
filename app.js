@@ -240,6 +240,13 @@ let mascotTimer = null;
 let toastTimer = null;
 let game = null;
 let lastGameMode = 'listen';
+let selectedVoiceURI = '';
+try {
+  selectedVoiceURI = localStorage.getItem('xiaoxiao-shizi-voice') || '';
+} catch (error) {
+  selectedVoiceURI = '';
+}
+let cantoneseWarningShown = false;
 
 function saveState() {
   try {
@@ -282,6 +289,77 @@ function say(text, face = '🐼', happy = false) {
   }, 3400);
 }
 
+function chineseVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  return (window.speechSynthesis.getVoices() || []).filter((voice) => /^zh/i.test(voice.lang || ''));
+}
+
+function voiceScore(voice) {
+  const lang = (voice.lang || '').toLowerCase().replace('_', '-');
+  const name = (voice.name || '').toLowerCase();
+  let score = 0;
+  if (lang === 'zh-cn') score += 100;
+  else if (lang.startsWith('zh-hans') || lang === 'zh') score += 70;
+  else if (lang === 'zh-sg') score += 60;
+  else if (lang.startsWith('zh-hk') || lang.startsWith('zh-mo')) score -= 80;
+  else if (lang.startsWith('zh-tw')) score -= 40;
+
+  if (/mandarin|putonghua|普通话|tingting|ting-ting|huihui|yaoyao|kangkang|meijia|xiaoxiao|yunxi|yunyang/i.test(name)) score += 25;
+  if (/cantonese|粤语|广东|hong kong|hk/i.test(name)) score -= 90;
+  if (/taiwan|tw/i.test(name)) score -= 30;
+  return score;
+}
+
+function sortedChineseVoices() {
+  return chineseVoices().sort((a, b) => voiceScore(b) - voiceScore(a));
+}
+
+function preferredVoice() {
+  const voices = chineseVoices();
+  if (selectedVoiceURI) {
+    const saved = voices.find((voice) => voice.voiceURI === selectedVoiceURI);
+    if (saved) return saved;
+  }
+  const best = sortedChineseVoices()[0];
+  return best && voiceScore(best) > -100 ? best : null;
+}
+
+function shortVoiceName(voice) {
+  return (voice.name || voice.lang || '中文声音')
+    .replace(/^microsoft\s+/i, '')
+    .replace(/\s*-\s*chinese.*$/i, '')
+    .replace(/\s*\(.*?\)/g, '')
+    .trim();
+}
+
+function renderVoiceOptions() {
+  const select = $('voiceSelect');
+  if (!select) return;
+  const voices = sortedChineseVoices();
+  select.innerHTML = '';
+  if (!voices.length) {
+    const option = document.createElement('option');
+    option.textContent = '无中文语音';
+    select.appendChild(option);
+    select.disabled = true;
+    return;
+  }
+  select.disabled = false;
+  voices.forEach((voice) => {
+    const option = document.createElement('option');
+    option.value = voice.voiceURI;
+    option.textContent = `${shortVoiceName(voice)}（${voice.lang}）`;
+    select.appendChild(option);
+  });
+  const best = preferredVoice();
+  if (best) select.value = best.voiceURI;
+
+  if (!cantoneseWarningShown && voices.length && voiceScore(voices[0]) < 0) {
+    cantoneseWarningShown = true;
+    toast('手机里没有普通话语音，请在系统设置下载「中文（中国大陆）」语音');
+  }
+}
+
 function speak(text, rate = 0.8) {
   if (!soundOn) return;
   if (!('speechSynthesis' in window)) {
@@ -293,9 +371,8 @@ function speak(text, rate = 0.8) {
   utterance.lang = 'zh-CN';
   utterance.rate = rate;
   utterance.pitch = 1.15;
-  const voices = window.speechSynthesis.getVoices();
-  const chineseVoice = voices.find((v) => /^zh/i.test(v.lang));
-  if (chineseVoice) utterance.voice = chineseVoice;
+  const voice = preferredVoice();
+  if (voice) utterance.voice = voice;
   window.speechSynthesis.speak(utterance);
 }
 
@@ -844,6 +921,21 @@ $('soundToggle').addEventListener('click', () => {
   toast(soundOn ? '声音打开了 🔊' : '声音关掉了 🔇');
 });
 
+$('voiceSelect').addEventListener('change', (event) => {
+  selectedVoiceURI = event.target.value;
+  try {
+    localStorage.setItem('xiaoxiao-shizi-voice', selectedVoiceURI);
+  } catch (error) {
+    /* 忽略存储失败 */
+  }
+  speak('你好，我是熊猫老师。', 0.85);
+  toast('朗读声音已切换');
+});
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.addEventListener('voiceschanged', renderVoiceOptions);
+}
+
 $('chestBtn').addEventListener('click', () => {
   if (state.chestDay === todayKey()) {
     say('宝箱明天才会回来哦～', '🔒');
@@ -914,6 +1006,7 @@ $('resetBtn').addEventListener('click', () => {
 
 /* ---------- 初始化 ---------- */
 fillScope();
+renderVoiceOptions();
 saveState();
 updateHeader();
 renderLessonTabs();
